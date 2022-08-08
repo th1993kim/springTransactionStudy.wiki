@@ -179,12 +179,44 @@ IllegalTransactionStateException: No existing transaction found
 
 ## SUPPORTS  
 호출한 메서드에 트랜잭션이 있으면 합류, 아니면 생성하지 않는다.
+호출한 메서드에 트랜잭션을 걸지 않고 실행해보면 ..   
+
+
+```java
+  
+    public void saveMemberPropagationSupports() {
+        try {
+            memberService2.saveMember2PropagationSupports();
+        } catch (DataAccessException e) {
+            log.info(e.getMessage());
+        }
+    }
+
+    @Transactional(propagation = Propagation.SUPPORTS)
+    public void saveMember2PropagationSupports() {
+        Member member2 = Member.builder()
+                .age(30L)
+                .name("전파 레벨 SUPPORTS 테스트 롤백")
+                .build();
+        em.persist(member2);
+        throw new DataAccessException("SUPPORTS 롤백입니다.") {};
+    }
+
+```  
+
+이 경우는 Entity Manager에서 트랜잭션이 필요하기 때문에  
+
+![image](https://user-images.githubusercontent.com/81105748/183317058-0c58b0c2-f7d4-4b52-aab5-0f6d55bc3237.png)
+
+TransactionRequiredException이 터지게 되어 롤백이 된다..
+
 
 ***
 
 
 ## NOT_SUPPORTS
 호출한 메서드에 트랜잭션이 있으면 보류, 아니면 생성하지 않는다.
+위와 같은 상황이 벌어지기 때문에 따로 테스트한 것은 적지 않겠다.
 
 ***
 
